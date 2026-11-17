@@ -12,7 +12,8 @@ Personal defaults across projects; follow project instructions and harness permi
 
 - Inventory tracked files with `git ls-files`; add `--cached --others --exclude-standard` when untracked files matter. Use NUL-delimited filenames for programmatic handoffs.
 - Prefer `rg --color=never` for content searches: `-F` literals, `-n` lines, `-l` filenames, `-q` existence. Exit 1 means no match.
-- Prefer `fd --color=never` for filename discovery. Keep native harness search tools and use `grep`/`find` when needed for availability, portability, or semantics.
+- Prefer `fd --color=never` for filename discovery.
+- Default to `rg`/`fd` via shell across harnesses; not every harness wraps ripgrep. Prefer a harness's native search tools only when their description confirms ripgrep/fd backing (pi's `grep`/`find` do) or when shell pipelines don't fit. Use plain `grep`/`find` only for availability, portability, or semantics.
 - Use `jq` for simple JSON operations: `-r` for text, omit it for JSON; pass shell strings with `--arg`.
 - Use `eza` only when a tree helps; bound depth, disable colors/icons, and exclude generated directories. Do not install tools just to satisfy these preferences.
 - Scope searches and output narrowly. Respect ignore rules; include hidden/ignored paths only deliberately, without searching secrets or private application state.
