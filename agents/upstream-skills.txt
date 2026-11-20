@@ -1,0 +1,9 @@
+# skill GitHub-repo commit directory
+vercel-react-best-practices vercel-labs/agent-skills 1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62 skills/react-best-practices
+grill-with-docs mattpocock/skills abeeaf95660ba9e8b7c753eb38f441ca707a8823 skills/engineering/grill-with-docs
+grilling mattpocock/skills abeeaf95660ba9e8b7c753eb38f441ca707a8823 skills/productivity/grilling
+domain-modeling mattpocock/skills abeeaf95660ba9e8b7c753eb38f441ca707a8823 skills/engineering/domain-modeling
+cloudflare cloudflare/skills 5108325ecceabc899c761e07aa617b09c02445ee skills/cloudflare
+web-perf cloudflare/skills 5108325ecceabc899c761e07aa617b09c02445ee skills/web-perf
+# charting-library-datafeed is not anonymously fetchable from tradingview/charting_library.
+hallmark Nutlope/hallmark 04977e15f3dfd6ee4b74c887dac3eb52665d6c92 skills/hallmark

@@ -35,6 +35,8 @@ link_guidance "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/AGENTS.md"
 link_guidance "$HOME/.zcode/AGENTS.md"
 link_guidance "$HOME/.qoder/AGENTS.md"
 
+sh "$repo/agents/install-skills.sh"
+
 for directory in "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}" "${CODEX_HOME:-$HOME/.codex}"; do
   if [ -f "$directory/AGENTS.override.md" ]; then
     printf 'warning: %s/AGENTS.override.md takes precedence over shared guidance\n' "$directory" >&2

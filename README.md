@@ -107,6 +107,16 @@ Claude Code uses the shared file through its documented global `CLAUDE.md` filen
 
 Edit `agents/AGENTS.md` here to update every linked harness. After syncing the repository to a new machine, run the installer there. Start a new agent session to pick up changes, or use Pi `/reload`. The guidance recommends installed CLIs with portable fallbacks; the devbox installer does not install those CLIs.
 
+## Shared agent skills
+
+Both installers link repository-owned skills from `agents/skills/` into `~/.agents/skills/`. For third-party skills, `agents/upstream-skills.txt` lists public sources pinned to Git commits. Opt in to downloading them on a headless devbox:
+
+```sh
+SYNC_UPSTREAM_SKILLS=1 ./devbox/install.sh
+```
+
+Use `SYNC_UPSTREAM_SKILLS=1 ./install.sh` on macOS. The opt-in also uses `npx skills@1.9.0` to install four catalog skills from Awesome Copilot and REA; this requires Node.js/npm and follows their current upstream content. Both paths preserve existing skill directories and symlinks, including locally customized installations. A manifest change affects new installs only; it does not update an existing copy. Pi discovers the shared skills directory directly. Keep installer state, credentials, and unreviewed skills out of Git.
+
 ## Headless devbox
 
 The devbox installer deploys portable Git, tmux, worktree tooling, and shared agent instructions. It does not install macOS applications or copy credentials:
