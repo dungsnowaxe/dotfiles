@@ -164,3 +164,6 @@ export PATH="/Users/snowaxe/.codeium/windsurf/bin:$PATH"
 
 # Vite+ bin (https://viteplus.dev)
 . "/Users/snowaxe/.vite-plus/env"
+
+# T3Code opt out telemetry
+export T3CODE_TELEMETRY_ENABLED=false
