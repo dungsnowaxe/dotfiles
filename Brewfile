@@ -1,7 +1,9 @@
 tap "anomalyco/tap", trusted: true
-tap "can1357/tap"
+tap "artemnovichkov/tap"
+tap "mobai-app/tap"
 tap "stablyai/orca", trusted: { casks: ["orca"] }
 tap "steipete/tap", trusted: true
+tap "voidzero-dev/vite-plus", "https://github.com/voidzero-dev/vite-plus", trusted: { formulae: ["vp"] }
 tap "withgraphite/tap"
 tap "xcodesorg/made", trusted: { formulae: ["xcodes"] }
 
@@ -35,43 +37,44 @@ brew "xcodes"
 brew "zoxide"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
+brew "artemnovichkov/tap/hinge", trusted: true
+brew "mobai-app/tap/simslim", trusted: true
 brew "withgraphite/tap/graphite", trusted: true
 
 cask "android-studio"
+cask "antigravity"
 cask "antigravity-cli"
 cask "chatgpt"
 cask "claude-code@latest"
 cask "cloudflare-warp"
 cask "codex"
 cask "codexbar"
-cask "cursor"
 cask "cursor-cli"
 cask "devin-desktop"
 # Manually installed; not currently registered with Homebrew.
 cask "discord"
 cask "expo-orbit"
 cask "figma"
-cask "finicky"
 cask "font-maple-mono-nf"
 cask "ghostty"
 cask "gonhanh"
 cask "google-chrome"
 cask "grok-bot"
+cask "grok-build-app"
+cask "helium-browser"
+cask "herdr-app"
 # Manually installed in ~/Applications; not currently registered with Homebrew.
 cask "hopper-disassembler"
 cask "karabiner-elements"
 cask "logi-options+"
 cask "microsoft-edge"
-cask "orca"
+cask "stablyai/orca/orca"
 cask "proxyman"
-# Manually installed; not currently registered with Homebrew.
-cask "qoder"
 cask "raycast"
+cask "shottr"
 cask "slack"
-cask "t3-code"
 cask "tailscale-app"
 cask "telegram"
-# Manually installed; not currently registered with Homebrew.
 cask "visual-studio-code"
 cask "zcode"
 cask "zed"

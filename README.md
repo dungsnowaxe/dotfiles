@@ -142,7 +142,7 @@ Merge the snapshot deliberately rather than overwriting the Brewfile: a dump omi
 
 ### Inventory boundaries
 
-- Discord, Qoder, Hopper Disassembler, and VS Code are installed manually but included as casks for future setup. Homebrew currently reports these four as missing because they lack valid installation receipts. Hopper currently lives in `~/Applications`; the cask defaults to `/Applications`.
+- Discord and Hopper Disassembler are installed manually but included as casks for future setup. Homebrew reports them as missing because they lack installation receipts. Hopper lives in `~/Applications`; the cask defaults to `/Applications`.
 - `ui-ux-pro-max-cli` is installed under Vite+'s Node prefix. The Brewfile records it as a global npm package, but Bundle checks only the active npm prefix and currently reports it missing.
 - Xcode is installed through the Mac App Store and is not managed here. Safari is part of macOS. Browser-created apps and the local Claude Code URL Handler are not standalone casks.
 - mise itself is installed by `./install.sh`; language runtimes remain managed by mise. Pi's separate installation and the repository's local launch scripts are outside the Brewfile inventory.
