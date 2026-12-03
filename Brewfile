@@ -62,6 +62,7 @@ cask "hopper-disassembler"
 cask "karabiner-elements"
 cask "logi-options+"
 cask "microsoft-edge"
+cask "orca"
 cask "proxyman"
 # Manually installed; not currently registered with Homebrew.
 cask "qoder"
