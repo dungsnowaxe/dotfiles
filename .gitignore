@@ -20,6 +20,7 @@ auth.json
 .agents/
 
 # Editors and generated files
+/node_modules/
 .DS_Store
 .vscode/
 .cursor/

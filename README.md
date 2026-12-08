@@ -128,6 +128,17 @@ git clone https://github.com/dungsnowaxe/dotfiles.git ~/dotfiles
 
 Install project runtimes from each project's mise configuration, then authenticate GitHub and agent CLIs independently on the devbox.
 
+## Commit message checks
+
+With Node.js 22.12 or newer, run `./install.sh --hooks` to install the locked
+dependencies and activate Lefthook's `commit-msg` hook. Run it in each linked
+worktree where you commit so that checkout has its own dependencies.
+
+Use Conventional Commits, for example `fix: preserve existing agent skills`.
+Start the summary with a lowercase imperative verb and omit sentence-ending
+punctuation. Headers over 50 characters produce a warning. Wrap commit body
+prose at 72 characters and separate the body and footers with blank lines.
+
 ## Update
 
 Compare the Brewfile with an installed-state snapshot:

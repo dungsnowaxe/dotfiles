@@ -3,6 +3,12 @@ set -eu
 
 repo=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
+if [ "${1:-}" = --hooks ]; then
+  cd "$repo"
+  npm ci --ignore-scripts
+  exec ./node_modules/.bin/lefthook install
+fi
+
 if ! command -v mise >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/mise" ]; then
   curl -fsSL https://mise.run | sh
 fi
