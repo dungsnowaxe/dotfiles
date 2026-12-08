@@ -18,6 +18,10 @@ Personal defaults across projects; follow project instructions and harness permi
 - Use `eza` only when a tree helps; bound depth, disable colors/icons, and exclude generated directories. Do not install tools just to satisfy these preferences.
 - Scope searches and output narrowly. Respect ignore rules; include hidden/ignored paths only deliberately, without searching secrets or private application state.
 
+## Commits and pull requests
+
+When creating a Git commit or opening a pull request, use the `commit-and-pr` skill in `~/.agents/skills/commit-and-pr/SKILL.md`.
+
 ## Current documentation
 
 - Use Context7 for library/API syntax, configuration, setup, migration, and library-specific debugging—not unrelated coding tasks. Prefer available Context7 tools or skills over CLI.

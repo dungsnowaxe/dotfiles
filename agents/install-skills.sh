@@ -21,6 +21,15 @@ for skill in "$repo"/agents/skills/*; do
   fi
 done
 
+# Claude Code discovers personal skills in its own directory.
+shared_skill=$destination/commit-and-pr
+claude_skill=$HOME/.claude/skills/commit-and-pr
+if [ -f "$shared_skill/SKILL.md" ] && missing "$claude_skill"; then
+  mkdir -p "$(dirname "$claude_skill")"
+  ln -s "$shared_skill" "$claude_skill"
+  printf 'skill: %s -> %s\n' "$claude_skill" "$shared_skill"
+fi
+
 [ "${SYNC_UPSTREAM_SKILLS:-0}" = 1 ] || exit 0
 scratch=$(mktemp -d "$destination/.sync.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
