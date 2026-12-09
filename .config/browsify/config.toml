@@ -1,0 +1,16 @@
+default_browser = "com.ardia.browser"
+
+[browsers.work]
+name = "Zen"
+profile = "workspace:Birdeye"
+
+[[handlers]]
+# Match each work domain and its subdomains, but not lookalike domains.
+match_regex = '''(?x)
+^https?:// (?: [^/?\#@]* @ )? (?: [^./?\#@]+ \. )*
+(?: slack\.com | atlassian\.net | jira\.com | confluence\.com | expo\.dev
+  | firebase\.google\.com | play\.google\.com | playconsole\.google\.com
+  | console\.cloud\.google\.com )
+(?: [/?\#] | $ )
+'''
+browser = "work"

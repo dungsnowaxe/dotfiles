@@ -29,8 +29,18 @@ git config --file ~/.gitconfig.local user.email "you@example.com"
 - Codex and other currently installed development tools
 - `pi -w <name>` for isolated agent worktrees with optional trusted setup hooks
 - CodexBar for tracking usage across AI subscriptions
-- Finicky for work/personal browser routing
+- Browsify for work/personal browser routing
 - Karabiner-Elements keyboard mappings
+
+## Browsify
+
+`./install.sh` links `.config/browsify/config.toml` to
+`~/.config/browsify/config.toml`. Links open in Ardia by default; work
+domains go to Zen’s Birdeye workspace. `.finicky.js` is kept for legacy
+Finicky setups and is no longer deployed.
+
+If a previous default browser still takes precedence, use **Reset to defaults**
+in Browsify’s Preferences to clear UI overrides and use the TOML settings.
 
 ## Herdr trial
 

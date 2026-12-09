@@ -31,6 +31,9 @@ auth.json
 
 # XDG config is opt-in
 .config/*
+!/.config/browsify/
+/.config/browsify/*
+!/.config/browsify/config.toml
 !/.config/starship.toml
 !/.config/git/
 !/.config/git/ignore
