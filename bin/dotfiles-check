@@ -60,7 +60,7 @@ if [ "$mode" = mac ]; then
   check_command zsh
   check_link "$repo/.zshrc" "$HOME/.zshrc"
   check_link "$repo/.zprofile" "$HOME/.zprofile"
-  check_link "$repo/.finicky.js" "$HOME/.finicky.js"
+  check_link "$repo/.config/browsify/config.toml" "$HOME/.config/browsify/config.toml"
   check_link "$repo/.config/starship.toml" "$HOME/.config/starship.toml"
   check_link "$repo/.config/karabiner/karabiner.json" "$HOME/.config/karabiner/karabiner.json"
 fi
