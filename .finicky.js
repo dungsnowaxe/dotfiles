@@ -1,5 +1,5 @@
 // Legacy Finicky config. Browsify uses .config/browsify/config.toml.
-const workBrowser = { name: "Google Chrome", profile: "Profile 2" }; // "Work"
+const workBrowser = { name: "Zen", profile: "workspace:Birdeye" }; // "Work"
 
 const workHosts = [
   "slack.com",
