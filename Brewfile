@@ -1,7 +1,6 @@
 tap "anomalyco/tap", trusted: true
 tap "artemnovichkov/tap"
 tap "mobai-app/tap"
-tap "stablyai/orca", trusted: { casks: ["orca"] }
 tap "steipete/tap", trusted: true
 tap "voidzero-dev/vite-plus", "https://github.com/voidzero-dev/vite-plus", trusted: { formulae: ["vp"] }
 tap "withgraphite/tap"
@@ -68,7 +67,6 @@ cask "hopper-disassembler"
 cask "karabiner-elements"
 cask "logi-options+"
 cask "microsoft-edge"
-cask "stablyai/orca/orca"
 cask "proxyman"
 cask "raycast"
 cask "shottr"
