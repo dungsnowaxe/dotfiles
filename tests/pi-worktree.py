@@ -5,12 +5,13 @@ import os
 from pathlib import Path
 import pty
 import select
+import shutil
 import subprocess
 import tempfile
 import time
 import unittest
 
-LAUNCHER = Path(__file__).resolve().parents[1] / 'bin' / 'pi-launch'
+BIN = Path(__file__).resolve().parents[1] / 'home' / 'dot_local' / 'bin'
 
 
 class WorktreeTests(unittest.TestCase):
@@ -25,6 +26,9 @@ class WorktreeTests(unittest.TestCase):
         self.git(self.main, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
                  'commit', '-q', '--allow-empty', '-m', 'initial')
         self.git(self.main, 'worktree', 'add', '-q', '-b', 'pi/task', str(self.tree))
+        self.launcher = self.base / 'pi-launch'
+        shutil.copy2(BIN / 'executable_pi-launch', self.launcher)
+        shutil.copy2(BIN / 'executable_pi-worktree', self.base / 'pi-worktree')
         self.fakebin = self.base / 'bin'
         self.fakebin.mkdir()
         fake = self.fakebin / 'pi'
@@ -44,9 +48,9 @@ class WorktreeTests(unittest.TestCase):
     def git(self, cwd, *args):
         return subprocess.check_output(['git', '-C', str(cwd), *args], stderr=subprocess.STDOUT)
 
-    def run_pi(self, cwd, args=(), replies=(), exit_code=0, executable=LAUNCHER):
+    def run_pi(self, cwd, args=(), replies=(), exit_code=0, executable=None):
         master, slave = pty.openpty()
-        process = subprocess.Popen([str(executable), *args], cwd=cwd,
+        process = subprocess.Popen([str(executable or self.launcher), *args], cwd=cwd,
                                    env={**self.env, 'FAKE_PI_EXIT': str(exit_code)},
                                    stdin=slave, stdout=slave, stderr=slave)
         os.close(slave)
@@ -89,7 +93,7 @@ class WorktreeTests(unittest.TestCase):
     def test_named_worktree_creation_uses_same_cleanup_lifecycle(self):
         created = self.base / 'repo-new'
         status, output = self.run_pi(self.main, ['new'], [('on exit? [y/N]', 'n')],
-                                     executable=LAUNCHER.with_name('pi-worktree'))
+                                     executable=self.launcher.with_name('pi-worktree'))
         self.assertEqual(status, 0)
         self.assertIn(json.dumps([str(created), []]), output)
         self.assertTrue(created.exists())
@@ -133,7 +137,7 @@ class WorktreeTests(unittest.TestCase):
             self.assertNotIn('on exit?', output)
 
     def test_noninteractive_does_not_prompt(self):
-        result = subprocess.run([str(LAUNCHER), '--session', 'abc123'], cwd=self.main,
+        result = subprocess.run([str(self.launcher), '--session', 'abc123'], cwd=self.main,
                                 env=self.env, input='', capture_output=True, text=True, timeout=10)
         self.assertEqual(result.returncode, 0)
         self.assertIn(json.dumps([str(self.main), ['--session', 'abc123']]), result.stdout)

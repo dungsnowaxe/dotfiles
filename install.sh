@@ -3,43 +3,49 @@ set -eu
 
 repo=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
-if [ "${1:-}" = --hooks ]; then
-  cd "$repo"
-  npm ci --ignore-scripts
-  exec ./node_modules/.bin/lefthook install
-fi
-
-if ! command -v mise >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/mise" ]; then
-  curl -fsSL https://mise.run | sh
-fi
-
-link() {
-  source=$1
-  target=$2
-  mkdir -p "$(dirname "$target")"
-
-  if [ -e "$target" ] && [ ! -L "$target" ]; then
-    printf 'skip: %s already exists\n' "$target"
-    return
+link_override() {
+  [ "$1" != "$2" ] || return 0
+  target=$1/$3
+  source=$4
+  [ -f "$source" ] || { printf 'apply the managed files first: %s\n' "$source" >&2; return 1; }
+  if [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
+    return 0
   fi
-
-  ln -sfn "$source" "$target"
-  printf 'link: %s -> %s\n' "$target" "$source"
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    printf 'kept existing %s; back it up before linking\n' "$target" >&2
+    return 1
+  fi
+  mkdir -p "$1"
+  ln -s "$source" "$target"
 }
 
-link "$repo/.zshrc" "$HOME/.zshrc"
-link "$repo/.zprofile" "$HOME/.zprofile"
-link "$repo/.tmux.conf" "$HOME/.tmux.conf"
-link "$repo/.config/herdr/config.toml" "$HOME/.config/herdr/config.toml"
-link "$repo/pi/keybindings.json" "$HOME/.pi/agent/keybindings.json"
-link "$repo/.gitconfig" "$HOME/.gitconfig"
-link "$repo/.config/browsify/config.toml" "$HOME/.config/browsify/config.toml"
-link "$repo/.config/starship.toml" "$HOME/.config/starship.toml"
-link "$repo/.config/git/ignore" "$HOME/.config/git/ignore"
-link "$repo/bin/pi-worktree" "$HOME/.local/bin/pi-worktree"
-link "$repo/bin/pi-launch" "$HOME/.local/bin/pi-launch"
-link "$repo/bin/dotfiles-check" "$HOME/.local/bin/dotfiles-check"
-link "$repo/.config/pi-worktree/setup.example" "$HOME/.config/pi-worktree/setup.example"
-link "$repo/.config/karabiner/karabiner.json" "$HOME/.config/karabiner/karabiner.json"
+case "${1:-}" in
+  '') action=diff ;;
+  --agent-overrides)
+    guide=$HOME/.config/agent-instructions/AGENTS.md
+    pi_dir=${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}
+    failed=0
+    link_override "$pi_dir" "$HOME/.pi/agent" AGENTS.md "$guide" || failed=1
+    link_override "$pi_dir" "$HOME/.pi/agent" keybindings.json "$HOME/.pi/agent/keybindings.json" || failed=1
+    link_override "${CODEX_HOME:-$HOME/.codex}" "$HOME/.codex" AGENTS.md "$guide" || failed=1
+    link_override "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" "$HOME/.claude" CLAUDE.md "$guide" || failed=1
+    link_override "${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}" \
+      "$HOME/.config/opencode" AGENTS.md "$guide" || failed=1
+    exit "$failed"
+    ;;
+  --apply) shift; set -- --less-interactive "$@"; action=apply ;;
+  --hooks)
+    cd "$repo"
+    npm ci --ignore-scripts
+    exec ./node_modules/.bin/lefthook install
+    ;;
+  *) printf 'usage: ./install.sh [--apply [target ...] | --agent-overrides | --hooks]
+' >&2; exit 2 ;;
+esac
 
-sh "$repo/agents/install.sh"
+command -v chezmoi >/dev/null 2>&1 || {
+  printf 'Install chezmoi first (see README.md).
+' >&2
+  exit 1
+}
+exec chezmoi --source "$repo" "$action" "$@"

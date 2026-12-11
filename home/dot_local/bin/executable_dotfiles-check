@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+missing=0
+for executable in chezmoi git zsh tmux; do
+  if ! command -v "$executable" >/dev/null 2>&1; then
+    printf 'missing command: %s
+' "$executable" >&2
+    missing=1
+  fi
+done
+[ "$missing" -eq 0 ] || exit 1
+
+if [ ! -f "$HOME/.gitconfig.local" ]; then
+  printf 'note: no ~/.gitconfig.local (needed to make commits)
+' >&2
+fi
+for directory in "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}" "${CODEX_HOME:-$HOME/.codex}"; do
+  if [ -f "$directory/AGENTS.override.md" ]; then
+    printf 'note: %s/AGENTS.override.md supersedes shared guidance
+' "$directory" >&2
+  fi
+done
+exec chezmoi verify "$@"

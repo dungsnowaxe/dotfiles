@@ -29,18 +29,10 @@ auth.json
 *.swp
 *~
 
-# XDG config is opt-in
-.config/*
-!/.config/browsify/
-/.config/browsify/*
-!/.config/browsify/config.toml
-!/.config/starship.toml
-!/.config/git/
-!/.config/git/ignore
-!/.config/karabiner/
-!/.config/karabiner/karabiner.json
-!/.config/pi-worktree/
-!/.config/pi-worktree/setup.example
-!/.config/herdr/
-/.config/herdr/*
-!/.config/herdr/config.toml
+# XDG config must be opted into under home/, not copied to the repo root.
+/.config/
+
+# Local overrides and migration backups
+.gitconfig.local
+.zshrc.local
+*.bak.*
