@@ -1,193 +1,164 @@
 # Dotfiles
 
-Minimal macOS development setup for shell, Git, terminal tools, editors, and a few desktop apps. Secrets and application state are intentionally not tracked.
+User configuration for macOS and headless Ubuntu. `home/` is the chezmoi
+source state; packages, tests, and installers stay outside it. Shared agent
+skills live in [dungsnowaxe/skills](https://github.com/dungsnowaxe/skills).
 
-## Install
+## Bootstrap
 
-```sh
-git clone https://github.com/dungsnowaxe/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-brew bundle --file=Brewfile
-./install.sh
-exec zsh
-```
+On macOS, install Homebrew and `brew install chezmoi`. The full desktop inventory
+is optional: after `chezmoi init`, run `chezmoi cd` and `brew bundle --file=Brewfile`
+if you want those apps as well as the CLI tools. Browsify and Pi still have their
+own installation paths.
 
-Create the machine-local Git identity once:
-
-```sh
-git config --file ~/.gitconfig.local user.name "Your Name"
-git config --file ~/.gitconfig.local user.email "you@example.com"
-```
-
-`install.sh` installs mise from `mise.run` and creates symlinks for the tracked configuration. Existing regular files are left untouched and reported as `skip`, except global agent instructions: those are backed up beside the original file before linking the shared guidance.
-
-## Included
-
-- Zsh, mise, Starship, fzf, zoxide, eza, bat
-- tmux, Git, delta, GitHub CLI
-- Cursor as the primary editor; VS Code for extension checks; Zed as a lower-memory option
-- Codex and other currently installed development tools
-- `pi -w <name>` for isolated agent worktrees with optional trusted setup hooks
-- CodexBar for tracking usage across AI subscriptions
-- Browsify for work/personal browser routing
-- Karabiner-Elements keyboard mappings
-
-## Browsify
-
-`./install.sh` links `.config/browsify/config.toml` to
-`~/.config/browsify/config.toml`. Links open in Ardia by default; work
-domains go to Zen’s Birdeye workspace. `.finicky.js` is kept for legacy
-Finicky setups and is no longer deployed.
-
-If a previous default browser still takes precedence, use **Reset to defaults**
-in Browsify’s Preferences to clear UI overrides and use the TOML settings.
-
-## Herdr trial
-
-Herdr is optional; tmux is unchanged. `./install.sh` links
-`.config/herdr/config.toml`. The prefix matches tmux: **Ctrl-a**, then a key.
-
-| Key after Ctrl-a | Action |
-| --- | --- |
-| `c`, `n`, `p`, `1`–`9` | New / next / previous / numbered tab |
-| `N` or `,` | Rename tab |
-| `\|`, `-` | Split right / down |
-| `h/j/k/l` or arrows | Focus pane |
-| `H/J/K/L` | Swap pane directionally (not tmux's previous/next order) |
-| `o`, `z`, `x` | Cycle / zoom / close pane |
-| `w` | Searchable pane/tab picker |
-| `[`, then `v`, `y` | Vi copy mode, select, copy (`q` exits) |
-| `d` | Detach; keep session running |
-| `r`, `R` | Reload config / resize mode |
-| `C`, `g` | New workspace / workspace navigation |
-| `?` | Show active bindings |
-
-Press Ctrl-a twice to send Ctrl-a to the pane. Herdr tabs start at 1;
-new tabs open without a naming prompt. Reload an existing server with
-`herdr server reload-config` after deployment.
-
-## Pi worktrees
-
-`pi -w task` creates or reuses a sibling `<repo>-task` worktree on branch
-`pi/task`. The launcher requires Node.js on PATH. On every interactive exit
-from a managed worktree, including `cd <repo>-task && pi --continue`, it offers
-to remove the worktree and branch. Keeping it is the default; dirty worktrees
-require explicit force-removal confirmation. Removal failure preserves the branch.
-
-From the main repository, `pi --session <id-or-path>` detects sessions belonging
-to a retained worktree in the same repository and offers:
-
-- **Switch and continue** (default): restart Pi's launch in the original working
-  directory with the existing session, without forking.
-- **Fork here**: copy the session into the current directory.
-- **Cancel**: do not start Pi.
-
-ID lookup reads session headers only, supports the default session store,
-`--session-dir`, and `PI_CODING_AGENT_SESSION_DIR`, and leaves ambiguous IDs to
-Pi. If storage is configured only through Pi's `sessionDir` setting, pass the
-session file path or `--session-dir` explicitly. This choice applies to CLI
-`--session`, not Pi's built-in `/resume` or `--resume` picker. Explicit
-`--fork`, print/protocol modes, and maintenance commands retain Pi's behavior
-without launcher prompts. Detection is deliberately limited to sibling
-`pi/<name>` worktrees, not arbitrary Git worktrees.
-
-Deploy launcher changes with `./install.sh`, then reload the shell with
-`exec zsh`. Run the disposable-repository regression tests with:
+On Ubuntu, install `git`, `curl`, `zsh`, and `tmux` with apt. Install chezmoi from
+its [official Linux packages](https://www.chezmoi.io/install/) and put it on
+`PATH`. No Homebrew or GUI packages are required. Add optional tools as needed:
+`fzf`, `fd-find`, `bat`, `zoxide`, `eza`, `delta`, Starship, and mise. Use mise or
+another existing runtime installer for Node.js; the Pi launcher needs modern
+Node on `PATH` (22.12+ recommended). Install the agent CLIs you actually use and
+authenticate each machine separately. Do not use `sudo` to apply user dotfiles.
 
 ```sh
-python3 tests/pi-worktree.py
+chezmoi init https://github.com/dungsnowaxe/dotfiles.git  # no --apply
+chezmoi managed
+chezmoi diff
+chezmoi apply --less-interactive
+exec zsh -l
 ```
 
-## Shared agent instructions
+For a separate checkout, `./install.sh` previews and `./install.sh --apply`
+uses that checkout with the same conflict prompts. Pass specific targets after
+`--apply` for incremental adoption. Use `./install.sh --hooks` only to install
+this repo's commit hooks (Node.js 22.12+).
 
-`agents/AGENTS.md` is the single source for personal, cross-project agent guidance. The root `AGENTS.md` remains specific to this dotfiles repository. Both installers symlink the shared file to:
-
-| Harness | Global instruction path |
-| --- | --- |
-| Pi | `~/.pi/agent/AGENTS.md` |
-| Claude Code | `~/.claude/CLAUDE.md` |
-| Codex | `~/.codex/AGENTS.md` |
-| OpenCode | `~/.config/opencode/AGENTS.md` |
-| ZCode | `~/.zcode/AGENTS.md` |
-| Qoder CLI | `~/.qoder/AGENTS.md` |
-
-The installers honor `PI_CODING_AGENT_DIR`, `CODEX_HOME`, and `XDG_CONFIG_HOME`. Existing regular instruction files are preserved as timestamped `.bak.*` files; existing symlinks are repointed. Review backups for machine-specific guidance before removing them. Pi or Codex `AGENTS.override.md` files can supersede the shared instructions and produce an installer warning.
-
-Claude Code uses the shared file through its documented global `CLAUDE.md` filename. Its direct project `AGENTS.md` support is version/settings-dependent; no global `AGENTS.md` discovery is assumed. Cursor User Rules must be configured in the IDE separately; Qoder IDE global inheritance is not assumed. No speculative rule paths are created for either IDE.
-
-Edit `agents/AGENTS.md` here to update every linked harness. After syncing the repository to a new machine, run the installer there. Start a new agent session to pick up changes, or use Pi `/reload`. The guidance recommends installed CLIs with portable fallbacks; the devbox installer does not install those CLIs.
-
-## Shared agent skills
-
-Both installers link repository-owned skills from `agents/skills/` into `~/.agents/skills/`. For third-party skills, `agents/upstream-skills.txt` lists public sources pinned to Git commits. Opt in to downloading them on a headless devbox:
+Set the Git identity locally before committing:
 
 ```sh
-SYNC_UPSTREAM_SKILLS=1 ./devbox/install.sh
+git config --file ~/.gitconfig.local user.name 'Your Name'
+git config --file ~/.gitconfig.local user.email 'you@example.com'
 ```
 
-Use `SYNC_UPSTREAM_SKILLS=1 ./install.sh` on macOS. The opt-in also uses `npx skills@1.9.0` to install four catalog skills from Awesome Copilot and REA; this requires Node.js/npm and follows their current upstream content. Both paths preserve existing skill directories and symlinks, including locally customized installations. A manifest change affects new installs only; it does not update an existing copy. Pi discovers the shared skills directory directly. Keep installer state, credentials, and unreviewed skills out of Git.
+Chezmoi uses `delta` for Git only if it's on `PATH` when the config is rendered.
+Reapply `~/.gitconfig` after installing `delta`. Put host-only Zsh overrides in
+`~/.zshrc.local`; this repo does not manage it. Keep credentials and auth stores
+local. If a future managed config needs a secret, use an explicit [chezmoi
+secret integration](https://www.chezmoi.io/user-guide/password-managers/) rather
+than recording the value or auto-importing a whole application directory.
 
-## Headless devbox
+## Adopt an existing setup
 
-The devbox installer deploys portable Git, tmux, worktree tooling, and shared agent instructions. It does not install macOS applications or copy credentials:
+1. Leave the existing `~/dotfiles` checkout at its old revision while any live
+   symlinks still point to it. Use the separate chezmoi source checkout above.
+   When testing the migration branch before it lands, initialize that branch
+   rather than `main`: `chezmoi init --branch migrate/chezmoi https://github.com/dungsnowaxe/dotfiles.git`.
+2. Review `chezmoi managed`, then `chezmoi diff` privately: a diff can show the
+   old contents of a local file. For each conflict, preserve the original file
+   or symlink in a private backup outside the repository. Back up the resolved
+   contents too if the symlink target isn't in the retained legacy checkout.
+   Merge intended shared changes into the source, and keep local settings in
+   local override files where available. Set the local Git identity before
+   replacing a config that currently supplies it.
+3. Run `chezmoi apply --less-interactive` (or specify one target, such as
+   `chezmoi apply --less-interactive ~/.tmux.conf`). Decline unexpected changes.
+   Open a fresh login shell, check `dotfiles-check`, and restart agent sessions.
+4. Run the skills adoption command below separately. Keep the legacy checkout
+   until **every** file and skill link on that machine has been migrated or
+   deliberately left local. If needed, restore the backed-up files or symlinks
+   and use the old checkout to roll back. A clean cutover on one machine does
+   not update another machine's home directory.
+
+### Agent configuration
+
+Pi keybindings and global guidance for Pi, Claude Code, Codex, OpenCode,
+ZCode, and Qoder are managed in their default paths. The guidance is authored
+once at `home/dot_config/agent-instructions/AGENTS.md`. Pi and Codex can prefer
+an existing `AGENTS.override.md`; `dotfiles-check` reports it without changing it.
+
+For non-default agent directories, make the relevant environment variables
+available to the installer (`PI_CODING_AGENT_DIR`, `CODEX_HOME`,
+`CLAUDE_CONFIG_DIR`, `OPENCODE_CONFIG_DIR`, or `XDG_CONFIG_HOME` for OpenCode).
+After apply, run `./install.sh --agent-overrides` from the source checkout to
+link the reviewed overrides. It never replaces an existing file or link. Back
+up conflicts before rerunning. The managed Pi keybindings stay at their default
+path as the link target. Other app settings, caches and sessions stay local.
+
+## Skills
+
+Run `chezmoi cd`, then:
 
 ```sh
-git clone https://github.com/dungsnowaxe/dotfiles.git ~/dotfiles
-~/dotfiles/devbox/install.sh
+./agents/sync-skills.sh                            # install or update
+./agents/sync-skills.sh --adopt-legacy ~/dotfiles    # only on approved cutover
+./agents/sync-skills.sh --unlink                    # disconnect managed links
 ```
 
-Install project runtimes from each project's mise configuration, then authenticate GitHub and agent CLIs independently on the devbox.
+The first run clones GitHub into `~/.local/share/agent-skills`, then creates
+one symlink per skill in `~/.agents/skills` (Pi, Codex, OpenCode) and
+`~/.claude/skills` (Claude Code; respects `CLAUDE_CONFIG_DIR`). No agent skill
+root is replaced. Existing directories and unrelated or broken links are
+reported and preserved. Adoption only replaces links matching the legacy
+checkout path (including the old Claude `commit-and-pr` link once its shared
+link is migrated). To adopt a customized copy, back it up outside the discovery
+roots, review it against the canonical source, and rerun sync. OpenCode scans
+both compatibility roots; don't install the same skill again in its native
+root. Restart agents after updates, or use Pi `/reload`.
 
-## Commit message checks
+Sync refuses a dirty checkout, uses `git pull --ff-only`, and removes dangling
+links to skills deleted from that checkout. `--unlink` leaves the checkout and
+all other skills intact. Re-run sync to restore links; remove the checkout
+separately only when no longer needed. Edit owned skill content in the skills
+repo and publish to GitHub before syncing other machines. A forwarding link
+from `~/.claude` or `~/.agents` is not a second copy.
 
-With Node.js 22.12 or newer, run `./install.sh --hooks` to install the locked
-dependencies and activate Lefthook's `commit-msg` hook. Run it in each linked
-worktree where you commit so that checkout has its own dependencies.
+For previously curated third-party skills, `./agents/install-upstream-skills.sh`
+is opt-in. It keeps existing skills, uses the revisions in `agents/upstream-skills.txt`
+for the Git sources, and needs Node/npm for the four catalog skills. Those four
+use floating upstream content via `npx skills@1.9.0`; they are not reproducible
+pins and the installer does not update local copies. Review upstream content
+before enabling. The CLI's **global** lock state is local, not a restore
+manifest. For **project** installs, commit the project's `skills-lock.json`
+and restore with `npx skills@1.9.0 install --frozen-lockfile` instead.
 
-Use Conventional Commits, for example `fix: preserve existing agent skills`.
-Start the summary with a lowercase imperative verb and omit sentence-ending
-punctuation. Headers over 50 characters produce a warning. Wrap commit body
-prose at 72 characters and separate the body and footers with blank lines.
-
-## Update
-
-Compare the Brewfile with an installed-state snapshot:
+## Daily workflow
 
 ```sh
-cd ~/dotfiles
-brew bundle dump --file=- --no-describe --no-go
-brew bundle check --file=Brewfile --no-upgrade --verbose
+chezmoi git -- pull --ff-only   # fetch and advance the source checkout only
+chezmoi diff                   # review before applying
+chezmoi apply
+chezmoi verify
 ```
 
-Merge the snapshot deliberately rather than overwriting the Brewfile: a dump omits manually installed apps and npm packages in other Node prefixes. `--no-go` avoids recording Go's bundled `go` and `gofmt` commands as standalone packages. Review the diff before committing; keep project-specific packages in their projects.
+- **Add:** `chezmoi add ~/.example` after checking it has no private data. Use
+  `--follow` only when intentionally adopting a symlink as a regular file.
+  Never import an entire agent directory. Review the source diff before staging.
+- **Edit:** `chezmoi edit ~/.example`, then `chezmoi diff` and
+  `chezmoi apply ~/.example`. Check `chezmoi git -- status`, stage explicit
+  source paths, and commit/push in the source checkout (`chezmoi cd`).
+- **Unmanage:** `chezmoi forget ~/.example` removes it from source management
+  without deleting the deployed file. To remove it across hosts intentionally,
+  use a reviewed chezmoi `remove_` entry after backing up the target, then diff
+  and apply per host. Removing a source file alone is not a remote delete.
+- **Check:** `sh tests/migration.sh` runs with a disposable home and local Git
+  fixture. See [validation results](docs/migration-validation.md).
 
-### Inventory boundaries
+## Existing workflows
 
-- Discord and Hopper Disassembler are installed manually but included as casks for future setup. Homebrew reports them as missing because they lack installation receipts. Hopper lives in `~/Applications`; the cask defaults to `/Applications`.
-- `ui-ux-pro-max-cli` is installed under Vite+'s Node prefix. The Brewfile records it as a global npm package, but Bundle checks only the active npm prefix and currently reports it missing.
-- Xcode is installed through the Mac App Store and is not managed here. Safari is part of macOS. Browser-created apps and the local Claude Code URL Handler are not standalone casks.
-- mise itself is installed by `./install.sh`; language runtimes remain managed by mise. Pi's separate installation and the repository's local launch scripts are outside the Brewfile inventory.
-
-Refreshing this inventory does not adopt, reinstall, or upgrade existing applications.
-
-After editing configuration, linked files update immediately. Validate changes with:
-
-```sh
-zsh -n .zshrc .zprofile
-sh -n install.sh devbox/install.sh agents/install.sh bin/dotfiles-check
-brew bundle check --file=Brewfile
-dotfiles-check
-```
-
-## Privacy
-
-Do not track credentials, auth files, shell history, `.env` files, or mutable agent state. `.claude.json`, `.codex/`, `.claude/`, `.agents/`, and Pi agent settings remain machine-local. Store only deliberately authored, credential-free agent instructions, skills, or hooks outside those state directories before adding them explicitly. Shared global instructions live in `agents/AGENTS.md`; session logs and machine-local backups are not tracked.
-
-Before staging:
-
-```sh
-git status --short
-git diff --check
-```
-
-Stage explicit paths rather than the entire home directory.
+- **Pi worktrees:** `pi -w <name>` creates a sibling worktree on `pi/<name>`.
+  Keeping it on exit is the default; dirty cleanup requires explicit consent.
+  `pi --session <id-or-path>` can switch to the original worktree or fork into
+  the current one. Session files, Git worktrees, and setup-hook trust stay local.
+  For per-project setup see `~/.config/pi-worktree/setup.example`. Run launcher
+  regressions with `python3 tests/pi-worktree.py`.
+- **Herdr and tmux:** Prefix **Ctrl-a**; press twice to send it to the pane.
+  Herdr remains macOS-only in this setup. Reload with `herdr server reload-config`;
+  in tmux use **Ctrl-a r**. Newer tmux options are version-gated. For SSH from
+  Ghostty, ensure the remote has its terminfo (or use a compatible terminal type).
+- **Browsify:** On macOS, Ardia remains the default, with matched work domains
+  routed to Zen's work workspace. If UI settings override TOML, use **Reset to
+  defaults** in Browsify. `legacy/finicky.js` is reference only. Ghostty is in
+  the Brewfile but no live Ghostty settings have been imported.
+- **Package inventory:** Use `brew bundle check --file=Brewfile --no-upgrade`.
+  Manual Discord and Hopper installs and npm packages under Vite+'s Node prefix
+  may be reported missing. Browse `brew bundle dump --file=- --no-describe --no-go`
+  and merge intended changes instead of replacing the inventory wholesale.
