@@ -51,7 +51,7 @@ if (( $+commands[bat] )); then
 elif (( $+commands[batcat] )); then
   alias cat="batcat"
 fi
-alias c="cursor ."
+alias c="code ."
 alias cc="claude"
 alias op="opencode"
 alias gwt="git worktree list"

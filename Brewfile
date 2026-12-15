@@ -49,7 +49,6 @@ cask "claude-code@latest"
 cask "cloudflare-warp"
 cask "codex"
 cask "codexbar"
-cask "cursor-cli"
 cask "devin-desktop"
 # Manually installed; not currently registered with Homebrew.
 cask "discord"
