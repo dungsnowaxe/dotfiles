@@ -8,6 +8,10 @@ Personal defaults across projects; follow project instructions and harness permi
 - Keep changes minimal; add dependencies, plugins, agents, or MCP servers only for a concrete need.
 - Run routine read-only discovery without unnecessary confirmation. Evaluate execution options, redirects, and pipelines by their effects; never bypass permissions.
 
+## Feature discovery
+
+For a nontrivial feature with no clear implementation path, check the repo and existing dependencies first. If the design is still open, compare up to two relevant open-source implementations with the simplest local approach. Check license compatibility and maintenance before adopting external code. If external research is out of scope, unavailable, or yields no good fit, proceed locally and briefly say why.
+
 ## CLI operations
 
 - Inventory tracked files with `git ls-files`; add `--cached --others --exclude-standard` when untracked files matter. Use NUL-delimited filenames for programmatic handoffs.
