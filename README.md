@@ -71,9 +71,15 @@ than recording the value or auto-importing a whole application directory.
 ### Agent configuration
 
 Pi keybindings and global guidance for Pi, Claude Code, Codex, OpenCode,
-ZCode, and Qoder are managed in their default paths. The guidance is authored
-once at `home/dot_config/agent-instructions/AGENTS.md`. Pi and Codex can prefer
-an existing `AGENTS.override.md`; `dotfiles-check` reports it without changing it.
+ZCode, Qoder, and Antigravity are managed in their default paths. The guidance
+is authored once at `home/dot_config/agent-instructions/AGENTS.md`. Pi and Codex
+can prefer an existing `AGENTS.override.md`; `dotfiles-check` reports it without
+changing it.
+
+Antigravity and `agy` include the shared guide via `~/.gemini/GEMINI.md`. The
+shared guide already contains the Context7 instructions. Before applying on
+another machine, review any existing `GEMINI.md` and back up local rules you
+want to keep.
 
 For non-default agent directories, make the relevant environment variables
 available to the installer (`PI_CODING_AGENT_DIR`, `CODEX_HOME`,
