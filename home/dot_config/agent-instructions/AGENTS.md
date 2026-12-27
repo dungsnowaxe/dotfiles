@@ -26,6 +26,13 @@ For a nontrivial feature with no clear implementation path, check the repo and e
 
 When creating a Git commit or opening a pull request, use the `commit-and-pr` skill in `~/.agents/skills/commit-and-pr/SKILL.md`.
 
+## birdeye-mobile
+
+- Argent is on for me in this repo. Before calling a UI, WebView or native change done, check it once on iOS and once on Android.
+- Skip that check for docs, CI, config, and logic that tests already cover.
+- Run it in one subagent on a cheaper model (Sonnet in Claude Code) where the harness supports that. It reports pass/fail and what broke, not screenshots or screen trees.
+- If a device or a login is missing, say what was not checked.
+
 <!-- context7 -->
 Use the `ctx7` CLI to fetch current documentation whenever the user asks about a library, framework, SDK, API, CLI tool, or cloud service — even well-known ones like React, Next.js, Prisma, Express, Tailwind, Django, or Spring Boot. This includes API syntax, configuration, version migration, porting code between libraries, platforms, or SQL dialects, library-specific debugging, setup instructions, and CLI tool usage. Use even when you think you know the answer — your training data may not reflect recent changes. Prefer this over web search for library docs.
 
