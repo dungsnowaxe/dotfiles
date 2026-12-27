@@ -1,4 +1,4 @@
 **/.claude/settings.local.json
-# Qoder local files (private, not committed)
+# Local agent files (private, not committed)
 AGENTS.local.md
 *.local.md
